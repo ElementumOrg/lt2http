@@ -11,6 +11,7 @@ In Kodi it is started by the [service.lt2http](https://github.com/ElementumOrg/s
 
 Running
 -------
+Prebuilt binaries for all platforms: <https://github.com/ElementumOrg/lt2http-binaries>.
 ```
 $ lt2http --config=lt2http.json     # settings from a JSON file
 $ lt2http --web_port=65226          # every setting is also a command line option
