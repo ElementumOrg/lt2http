@@ -207,6 +207,8 @@ class Torrent : public std::enable_shared_from_this<lh::Torrent> {
     lt::download_priority_t piece_priority(lt::piece_index_t index) const;
     void piece_priority(lt::piece_index_t index, lt::download_priority_t priority);
     void set_piece_deadline(lt::piece_index_t index, int deadline);
+    // Sets the deadline even when the piece already got one, for a reader that waits for it
+    void refresh_piece_deadline(lt::piece_index_t index, int deadline);
     void clear_piece_deadline(lt::piece_index_t index);
     void prioritize_pieces(lt::piece_index_t start, lt::piece_index_t end);
     void set_piece_priority(int piece, int deadline, lt::download_priority_t priority);

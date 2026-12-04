@@ -120,8 +120,7 @@ std::int64_t Reader::piece_offset_from_offset(std::int64_t offset) const { retur
 void Reader::wait_for_piece(int piece) {
     OATPP_LOGI("Reader::wait_for_piece", "Waiting for piece: %d", piece);
 
-    int const start = m_piece_start;
-    m_torrent->prioritize_pieces(start, std::min(start + 2, int(m_file->piece_end())));
+    m_torrent->prioritize_pieces(piece, std::min(piece + 2, int(m_file->piece_end())));
 
     auto now = std::chrono::system_clock::now();
     while (!m_torrent->have_piece(piece)) {
@@ -142,6 +141,12 @@ void Reader::wait_for_piece(int piece) {
                        int(m_torrent->piece_priority(piece)));
             return;
         }
+
+        // libtorrent drops the deadline of a piece set to priority 0, which prioritize() and memory storage do, and a deadline
+        // mark left by an earlier wait makes set_piece_deadline() skip the piece: set it again, at the moment this wait started,
+        // so the piece stays ahead of the ones after it.
+        auto const waited = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now() - now);
+        m_torrent->refresh_piece_deadline(piece, -int(waited.count()));
 
         std::this_thread::sleep_for(std::chrono::milliseconds(300));
     }

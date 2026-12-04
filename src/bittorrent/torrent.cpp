@@ -383,6 +383,17 @@ void Torrent::set_piece_deadline(lt::piece_index_t index, int deadline) {
     with_handle([&](const lt::torrent_handle &h) { h.set_piece_deadline(index, deadline); });
 }
 
+void Torrent::refresh_piece_deadline(lt::piece_index_t index, int deadline) {
+    {
+        std::scoped_lock guard(m_mutex);
+        if (std::size_t(int(index)) >= m_deadline_pieces.size())
+            return;
+        m_deadline_pieces.set(index);
+    }
+
+    with_handle([&](const lt::torrent_handle &h) { h.set_piece_deadline(index, deadline); });
+}
+
 void Torrent::clear_piece_deadline(lt::piece_index_t index) {
     std::scoped_lock guard(m_mutex);
     if (std::size_t(int(index)) < m_deadline_pieces.size())
