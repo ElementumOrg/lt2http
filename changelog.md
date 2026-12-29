@@ -3,6 +3,7 @@
 ## 0.0.18 (2026-11-17)
 - When a player seeks or stops while a stream waits for a piece, lt2http now notices that the player left within a second, instead of waiting for the piece for up to 60 seconds and keeping it in the download order meanwhile.
 - The piece a stream waits for comes first again: it lost its urgency when memory storage dropped it or another piece took its place in the download order, and after a seek it could get none at all if an earlier stream had already asked for it. (Thanks to @andresiko)
+- Memory storage is more reliable: fixed possible crashes, pieces that never finish downloading, and good peers banned for data that lt2http itself had dropped from memory. A stream waits for a dropped piece to be downloaded again. (Thanks to @KieranDevvs)
 - Add-on: fixed Kodi using more and more CPU and memory the longer it runs: the add-on made Kodi keep every notification queued forever. (Thanks to @enderyildirim)
 
 ## 0.0.17 (2026-11-04)

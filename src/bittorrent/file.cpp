@@ -89,7 +89,8 @@ void File::start_buffer(std::int64_t position, std::int64_t length) {
 
     for (int piece : pieces) {
         m_torrent->piece_priority(piece, lt::top_priority);
-        m_torrent->set_piece_deadline(piece, 0);
+        // Not set_piece_deadline(): it skips a piece marked by an earlier request, which memory storage could have dropped since
+        m_torrent->refresh_piece_deadline(piece, 0);
     }
 
     if (m_torrent->is_memory_storage() && !pieces.empty()) {

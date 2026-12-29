@@ -62,6 +62,7 @@ oatpp::v_io_size Reader::read(void *buffer, v_buff_size bufferSize, [[maybe_unus
     lt::storage_error ec;
     int ret = 0;
     lt::iovec_t left(static_cast<char *>(buffer), bufferSize);
+    auto const started = std::chrono::system_clock::now();
 
     for (int p = m_piece_start; p <= m_piece_end && !left.empty(); ++p) {
         if (!m_torrent->have_piece(p)) {
@@ -79,6 +80,13 @@ oatpp::v_io_size Reader::read(void *buffer, v_buff_size bufferSize, [[maybe_unus
         lt::iovec_t chunk = left.first(std::min<std::int64_t>(left.size(), piece_left));
 
         int n = m_torrent->read_piece(chunk, p, int(piece_offset), ec);
+        // Memory storage dropped the piece after have_piece(): libtorrent learns about it soon, then wait for the piece again
+        if (ec.ec == boost::asio::error::operation_aborted && std::chrono::system_clock::now() - started < m_piece_timeout) {
+            ec = {};
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            --p;
+            continue;
+        }
         if (ec) {
             OATPP_LOGI("Reader::read", "Error from readv: %s", ec.ec.message().c_str());
             return ret + std::max(n, 0);

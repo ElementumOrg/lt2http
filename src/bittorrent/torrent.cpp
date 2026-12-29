@@ -918,11 +918,6 @@ void Torrent::prioritize() {
         OATPP_LOGI("Torrent::prioritize", "Prioritizing %d pieces out of %d possible", int(pieces_request.size()), readahead_pieces())
         with_handle([&](const lt::torrent_handle &h) { h.prioritize_pieces(pieces_request); });
     }
-
-    with_handle([&](const lt::torrent_handle &) {
-        if (auto *storage = memory())
-            storage->update_reader_pieces(reader_pieces);
-    });
 }
 
 void Torrent::update_buffer_progress() {
