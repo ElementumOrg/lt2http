@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.19 (2026-12-29)
+- Fixed HTTPS trackers failing with "certificate verify failed" on Linux and Android. Their certificates are no longer validated by default, the new `validate_https_trackers` setting turns it on and uses the CA certificates of the system.
+
 ## 0.0.18 (2026-12-29)
 - When a player seeks or stops while a stream waits for a piece, lt2http now notices that the player left within a second, instead of waiting for the piece for up to 60 seconds and keeping it in the download order meanwhile.
 - The piece a stream waits for comes first again: it lost its urgency when memory storage dropped it or another piece took its place in the download order, and after a seek it could get none at all if an earlier stream had already asked for it. (Thanks to @andresiko)

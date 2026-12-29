@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <boost/filesystem/operations.hpp>
 #include <chrono>
+#include <cstdlib>
 #include <mutex>
 #include <stdexcept>
 #include <thread>
@@ -140,6 +141,27 @@ void Session::check_directories() {
             throw lh::Exception(ec.message());
         }
     }
+}
+
+void Session::find_ca_certificates() const {
+#ifdef __linux__ // Android too. On Windows and macOS libtorrent loads the certificates of the system
+    // Our OpenSSL looks for them in a folder of the build container. It loads them when the session is created, so set the file
+    // even when not validating: the setting can be enabled later, without a new session.
+    if (const char *env = std::getenv("SSL_CERT_FILE"); env && *env)
+        return;
+
+    // The first one is of LibreELEC and CoreELEC
+    for (const char *path :
+         {"/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem"}) {
+        if (file_exists(path)) {
+            setenv("SSL_CERT_FILE", path, 1);
+            return;
+        }
+    }
+
+    if (m_config.validate_https_trackers)
+        OATPP_LOGW("Session::configure", "No CA certificates found, HTTPS trackers will fail while their certificates are validated")
+#endif
 }
 
 void Session::configure() {
@@ -313,6 +335,10 @@ void Session::configure() {
         // Proxy Tracker connections
         m_pack.set_bool(lt::settings_pack::proxy_tracker_connections, m_config.use_proxy_tracker);
     }
+
+    // After the profiles above, which replace the whole m_pack
+    m_pack.set_bool(lt::settings_pack::validate_https_trackers, m_config.validate_https_trackers);
+    find_ca_certificates();
 
     // Set alert_mask here so it also applies on reconfigure...
     m_pack.set_int(lt::settings_pack::alert_mask, lt::alert::error_notification | lt::alert::file_progress_notification |

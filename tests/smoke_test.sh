@@ -74,6 +74,8 @@ check "languages" contains "$(get $U/languages)" '{"code":"uk_ua","name":"Укр
 STATE=$(get $U/settings/state)
 check "settings state" contains "$STATE" '"listen_port":'
 check "libtorrent settings" contains "$STATE" '"user_agent":'
+# Once in the settings of lt2http, once in those of libtorrent
+check "https trackers not validated by default" equals "$(grep -o '"validate_https_trackers":false' <<< "$STATE" | wc -l)" 2
 check "web links port" contains "$STATE" "\"web_port\":$SEEDER_PORT"
 check "listen socket" contains "$STATE" "{\"address\":\"127.0.0.1\",\"port\":$PEER_PORT,\"type\":\"tcp\",\"error\":\"\"}"
 check "nat-pmp off without upnp" contains "$STATE" '"natpmp_enabled":false'
@@ -142,9 +144,10 @@ check "reloaded torrent is complete" contains "$(get "$U/torrents/$HASH/status")
 check "reloaded meta info" equals "$(get "$U/torrents/$HASH/meta_info")" '{"kept":true}'
 
 echo "== Memory storage from a local peer"
-start downloader $DOWNLOADER_PORT --download_path="$WORK/downloader" --download_storage=memory "${OFFLINE[@]}" --player_timeout=2 \
+start downloader $DOWNLOADER_PORT --download_path="$WORK/downloader" --download_storage=memory "${OFFLINE[@]}" --player_timeout=2 --validate_https_trackers=true \
     --listen_auto_detect_ip=false --listen_interfaces=127.0.0.1 || exit 1
 D=http://localhost:$DOWNLOADER_PORT
+check "https trackers validated if enabled" equals "$(get $D/settings/state | grep -o '"validate_https_trackers":true' | wc -l)" 2
 check "add magnet with peer" contains "$(get "$D/service/add/uri?uri=magnet%3A%3Fxt%3Durn%3Abtih%3A$HASH%26x.pe%3D127.0.0.1%3A$PEER_PORT")" '"success":true'
 wait_for "$D/torrents/$HASH/info" '"has_metadata":true' 30
 check "metadata from peer" contains "$(get "$D/torrents/$HASH/info")" '"has_metadata":true'

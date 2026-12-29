@@ -108,6 +108,7 @@ class Session {
 
     void run();
     void check_directories();
+    void find_ca_certificates() const;
     void configure();
     void reconfigure();
     void start_services();

@@ -135,8 +135,10 @@ Config::Config(int &argc, char *argv[]) {
                                                                                                          bound(use_proxy_download),
                                                                                                          "Use proxy for downloading data")
 
-                                                                    ("use_libtorrent_logging", bound(use_libtorrent_logging),
-                                                                     "Enable full libtorrent logging (log all events)");
+                                                                    ("validate_https_trackers", bound(validate_https_trackers),
+                                                                     "Validate certificates of HTTPS trackers")(
+                                                                        "use_libtorrent_logging", bound(use_libtorrent_logging),
+                                                                        "Enable full libtorrent logging (log all events)");
 
     po::options_description cmdline_options;
     cmdline_options.add(generic).add(config);

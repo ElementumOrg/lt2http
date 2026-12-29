@@ -151,6 +151,8 @@ struct Config {
     bool remove_original_trackers = false;
     extra_trackers_t add_extra_trackers = extra_trackers_t::best;
     modify_trackers_t modify_trackers_strategy = modify_trackers_t::first_time;
+    // Off as in libtorrent 1.1: many trackers have expired or self-signed certificates
+    bool validate_https_trackers = false;
 
     lt_profile_t libtorrent_profile = lt_profile_t::default_profile;
 
@@ -207,6 +209,7 @@ struct Config {
               JS_MEMBER(use_libtorrent_logging),
 
               JS_MEMBER(remove_original_trackers), JS_MEMBER(add_extra_trackers), JS_MEMBER(modify_trackers_strategy),
+              JS_MEMBER(validate_https_trackers),
 
               JS_MEMBER(libtorrent_profile));
 };
